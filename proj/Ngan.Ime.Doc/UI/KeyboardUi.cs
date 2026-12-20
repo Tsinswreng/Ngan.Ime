@@ -1,7 +1,7 @@
 namespace Ngan.Ime.Doc.UI;
 
 
-[Doc($$"""
+[Tsinswreng.CsCore.Doc($$"""
 #H[用途][
 	UI 端分成 `ViewIme`、候選欄、工具欄、預編輯欄、剪貼板頁、語音輸入頁和純鍵盤。
 	`MainView` 直接掛 `ViewIme`。

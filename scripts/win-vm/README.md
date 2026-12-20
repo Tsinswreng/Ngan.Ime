@@ -123,7 +123,7 @@ guest 端需要先有一次性的目錄與 Rime 資源（`C:\NganImeVm\rime\rime
   `-Command "& '<ps1>'; exit $LASTEXITCODE"` 即正常。
 - `copyFileFromHostToGuest` 偶爾「回 0 但沒寫檔」或「寫完不返回」。故每次複製後都用
   guest 端 PowerShell 比對檔案大小，逾時會殺掉子行程並重試一次。
-- 部署包裡的 `Ngan.Ime.Rw.jsonc` 是主機上的配置（`D:/Program Files/Rime/...`），
+- 部署包裡的 `Data/App.json` 是主機上的配置（`D:/Program Files/Rime/...`），
   直接用會得到 `DllNotFoundException` 並讓服務端當場退出；`deploy-guest.ps1` 會在 guest 內
   把 `DllPath`／`user_data_dir`／`log_dir` 改寫成本機路徑。
 - 管道的每條連線可送多個請求（逐行讀、逐行回）；早期「一請求一連線」的寫法已廢除。

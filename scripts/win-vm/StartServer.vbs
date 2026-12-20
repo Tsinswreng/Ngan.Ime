@@ -31,8 +31,7 @@ If Procs.Count > 0 Then
 End If
 
 ' 0 means hidden window, False means do not wait for it to exit.
-' The working directory must be the server folder: the server uses its own
-' executable directory as the storage root and reads its config from there.
+' The working directory is the server folder; configuration lives in its Data/ dir.
 Set Shell = CreateObject("WScript.Shell")
 Shell.CurrentDirectory = Fso.GetParentFolderName(ExePath)
 Shell.Run """" & ExePath & """ --tsf", 0, False

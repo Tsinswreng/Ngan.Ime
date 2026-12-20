@@ -11,4 +11,3 @@ global using Ngan.Ime.Infra;
 global using Ngan.Ime.Infra.Cfg;
 global using Ngan.Ime.Infra.Json;
 global using Ngan.Ime.Infra.Log;
-global using Ngan.Ime.Infra.Storage;

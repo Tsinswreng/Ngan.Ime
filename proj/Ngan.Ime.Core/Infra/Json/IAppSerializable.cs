@@ -8,7 +8,7 @@ namespace Ngan.Ime.Infra.Json;
 都必須在 {{nameof(AppJsonCtx)}} 上有 `[JsonSerializable]`。手寫那份清單早晚會漏
 （漏了不會編譯錯，只會在 AOT 執行期才炸），故改成「型別自己聲明」＋「腳本掃描生成」。
 
-*誰在掃*：`proj/Ngan.Ime.Frontend/Ngan.Ime.Scripts` 的 `GenAppJsonCtx`——用 Roslyn 載入
+*誰在掃*：`proj/Ngan.Ime.Scripts` 的 `GenAppJsonCtx`——用 Roslyn 載入
 `Ngan.Ime.Core` 專案，收集所有實現／繼承本接口的型別，產出
 `proj/Ngan.Ime.Core/Tsinswreng.SrcGen/Ngan.Ime.Gen.g.cs`。
 

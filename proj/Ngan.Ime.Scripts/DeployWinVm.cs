@@ -13,9 +13,9 @@ using Tsinswreng.CsSh;
 執行 guest 端腳本（停舊服務端、解包、註冊、啟動、煙霧測試）→ 抓回日誌並回報。
 
 用法：
-  dotnet run --project proj/Ngan.Ime.Frontend/Ngan.Ime.Scripts -- DeployWinVm
-  dotnet run --project proj/Ngan.Ime.Frontend/Ngan.Ime.Scripts -- DeployWinVm -Fast -OpenNotepad
-  dotnet run --project proj/Ngan.Ime.Frontend/Ngan.Ime.Scripts -- DeployWinVm -DryRun
+  dotnet run --project proj/Ngan.Ime.Scripts -- DeployWinVm
+  dotnet run --project proj/Ngan.Ime.Scripts -- DeployWinVm -Fast -OpenNotepad
+  dotnet run --project proj/Ngan.Ime.Scripts -- DeployWinVm -DryRun
 """)]
 internal static partial class DeployWinVm{
 

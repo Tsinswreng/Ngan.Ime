@@ -463,6 +463,11 @@ TestAvln12
 # DeployWinVm 的 staging 產物與抓回的日誌（可重建）
 scripts/win-vm/out/
 
-# 機器私有配置（各機的路徑不同，不進版控）。
-# 建置與發布時由 Ngan.Ime.Windows.csproj 的 Content 項自動複製到輸出目錄（服務端以 exe 目錄為根）。
-proj/Ngan.Ime.Frontend/Ngan.Ime.Windows/ExternalRsrc.Private/
+# 構建期生成的語言包
+_gen/
+dist/
+
+# 各 csproj 的 ExternalRsrc-Private 是機器私有資源，內容不入版控；
+# 只保留最外層資料夾的佔位檔，讓沒有私有資源的專案也能保有這個目錄。
+**/ExternalRsrc-Private/*
+!**/ExternalRsrc-Private/.gitkeep

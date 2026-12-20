@@ -1,0 +1,13 @@
+<Project>
+
+	<!-- 上層共用建置規則（每個 csproj 的 ExternalRsrc）。此目錄有自己一份
+	     Directory.Build.targets，MSBuild 只會自動採用最近一份，故必須手動匯入上層。 -->
+	<Import Project="$(MSBuildThisFileDirectory)../Directory.Build.targets" />
+
+	<!-- 把 UsedAvaloniaProducts 清空：Avalonia 套件 props 的匯入時機晚於
+	     Directory.Build.props，故這裡（targets）才是最終值。 -->
+	<PropertyGroup>
+		<UsedAvaloniaProducts></UsedAvaloniaProducts>
+	</PropertyGroup>
+
+</Project>

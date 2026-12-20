@@ -72,7 +72,7 @@ Log ('已寫入 identity.txt（clsid=' + $IdentityClsid + '）：ngan-tsf / ngan
 # ---- 2.5 修正服務端配置裡的本機路徑 ----
 # 部署包裡的 jsonc 是在主機上跑的配置，DllPath 之類會指向主機路徑；
 # 直接啟動會得到 DllNotFoundException 並讓服務端當場退出，故在 guest 內改寫成本機路徑。
-$CfgFile = Join-Path $ServerDir 'Ngan.Ime.Rw.jsonc'
+$CfgFile = Join-Path $ServerDir 'Data\App.json'
 if(Test-Path $CfgFile){
     try {
         $Json = Get-Content $CfgFile -Raw -Encoding utf8 | ConvertFrom-Json
@@ -85,7 +85,7 @@ if(Test-Path $CfgFile){
         Log ('已改寫配置：DllPath=' + $Cfg.RimeDll)
     } catch { Fail ('改寫配置失敗：' + $_.Exception.Message) }
 } else {
-    Log '警告：部署包沒有 Ngan.Ime.Rw.jsonc，將改用環境變數與默認值'
+    Log '警告：部署包沒有 Data\App.json，將改用環境變數與默認值'
 }
 if(-not (Test-Path $Cfg.RimeDll)){ Fail ('guest 缺少 rime.dll：' + $Cfg.RimeDll) }
 

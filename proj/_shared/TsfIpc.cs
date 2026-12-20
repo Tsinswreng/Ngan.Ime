@@ -74,7 +74,7 @@ public static class TsfIpc{
 	用 CLSID 當鍵的好處是「同一版的兩個組件即使分在不同目錄（開發時的 VM 佈局）也會算出同一個名稱」。
 
 	*沒有 identity.txt 時退回舊的固定名稱*：那是開發／手動註冊的情境（外殼與服務端分別在
-	`bin/Debug/net10.0` 與 `bin/Debug/net10.0/win-x86`，沒有共同的識別）。
+	`bin/Debug/net11.0` 與 `bin/Debug/net11.0/win-x86`，沒有共同的識別）。
 	退回固定名稱讓那種流程照舊可用；代價是同機的兩份「未安裝」建置會共用一條管道，
 	而這正是改動之前的行為，不是新的風險。
 
@@ -98,7 +98,7 @@ public static class TsfIpc{
 		if(string.IsNullOrEmpty(Key)){
 			// 開發／手動註冊：沒有版本識別，沿用舊的固定名稱（兩邊都走這條，故仍能連上）。
 			// 注意：這裡刻意**不**用目錄名當鍵——外殼與服務端在開發佈局裡分處兩個目錄
-			// （`bin/Debug/net10.0` 與 `bin/Debug/net10.0/win-x86`），用目錄雜湊會各算一個名字而永遠連不上。
+			// （`bin/Debug/net11.0` 與 `bin/Debug/net11.0/win-x86`），用目錄雜湊會各算一個名字而永遠連不上。
 			return PipeNamePrefix;
 		}
 		// FNV-1a 32 位元：不需要加密強度，只需要「同一鍵穩定、不同鍵幾乎不撞」。

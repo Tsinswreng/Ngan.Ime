@@ -3,6 +3,7 @@ using Rime.Api.Types;
 using Tsinswreng.CsInterop;
 using Tsinswreng.CsErr;
 using Microsoft.Extensions.Logging;
+using Ngan.Ime.Biz.LocalClient.Infra.Cfg;
 
 namespace Ngan.Ime.Rime;
 
@@ -130,7 +131,7 @@ unsafe public class RimeSetup : IDisposable {
 			throw;
 		}catch(Exception Ex){
 			AppLog.Error(Ex, "[Rime] 動態庫載入失敗：" + DllPath);
-			throw KeysErr.Rime.EngineLoadErr__.ToErr(DllPath).AddDebugArgs(Ex.Message);
+			throw KeysErr.Rime.EngineLoadErr__.ToErr(DllPath);
 		}
 	}
 

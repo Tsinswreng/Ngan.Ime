@@ -1,0 +1,18 @@
+{
+"Librime":  {
+"AutoLinkDll":  false,
+"DllPath":  "D:\\ENV\\Rime\\weasel-0.15.0\\rime.dll",
+"RimeTraits":  {
+"user_data_dir":  "C:\\Users\\lenovo\\AppData\\Local\\NganIme\\rime-user",
+"log_dir":  "C:\\Users\\lenovo\\AppData\\Local\\NganIme\\rime-log",
+"distribution_code_name":  "Ngan.Ime.Windows",
+"app_name":  "Ngan.Ime.Windows"
+}
+},
+"Keyboard":  {
+"Font":  {
+"Path":  "",
+"BaseFontSize":  32.0
+}
+}
+}

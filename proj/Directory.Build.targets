@@ -1,16 +1,59 @@
 <Project>
-	<!-- 只放「必須晚於 NuGet 套件 props」的設定。
 
-	 *為何不寫在 Directory.Build.props*：Avalonia 的套件 props 會把
-	 `UsedAvaloniaProducts` 累加成自己的套件清單，而套件 props 的匯入時機晚於
-	 Directory.Build.props，故寫在那裡會被覆蓋；Directory.Build.targets 的匯入
-	 時機晚於套件 props，這裡的清空才會是最終值。
+	<!-- ── 每個 csproj 的外部資源 ──
+		 每個 csproj 旁邊固定一個 ExternalRsrc 或 ExternalRsrc-Private 目錄。
+		 檔案在該目錄內的相對路徑，就是它在 GetBaseDir 下的相對路徑：
+		   <csproj 目錄>/ExternalRsrc/foo/bar.json → <GetBaseDir>/foo/bar.json
+		 這裡不按平臺另取目錄名：資源屬於哪個 csproj 由它放的位置決定；
+		 專案引用關係決定合併順序，入口越近的專案會覆蓋被引用專案的同名相對路徑。
+		 - ExternalRsrc：進版控，進本機輸出與發佈目錄，供程式執行期讀取。
+		 - ExternalRsrc-Private：本機私有，不進版控，也不進發佈目錄；
+		   只複製到本機建置輸出，供開發時覆蓋公開版本。
+		 兩個目錄裡的 .gitkeep／.gitignore 只是版控佔位，不是要部署的資源。 -->
+	<ItemGroup>
+		<!-- 發佈的複製不交給 Content 的 CopyToPublishDirectory：那條路不會像 build 的
+		     GetCopyToOutputDirectoryItems 一樣解掉被引用專案的同名相對路徑，會直接撞
+		     NETSDK1152。這裡一律設 Never，再由下面 _TswgExternalRsrcToPublish 從已解衝突的
+		     輸出清單補回 ResolvedFileToPublish。 -->
+		<Content Include="$(MSBuildProjectDirectory)/ExternalRsrc/**/*"
+		         Exclude="$(MSBuildProjectDirectory)/ExternalRsrc/**/.gitkeep;$(MSBuildProjectDirectory)/ExternalRsrc/.gitkeep;$(MSBuildProjectDirectory)/ExternalRsrc/**/.gitignore;$(MSBuildProjectDirectory)/ExternalRsrc/.gitignore"
+		         Link="%(RecursiveDir)%(Filename)%(Extension)"
+		         CopyToOutputDirectory="PreserveNewest"
+		         CopyToPublishDirectory="Never"
+		         ExcludeFromSingleFile="true" />
+		<!-- Private 用 Always 而非 PreserveNewest：同一個相對路徑若公開與私有版本都有，
+		     Always 的複製階段排在 PreserveNewest 後面，私有版才會穩定地覆蓋公開版。
+		     CopyToPublishDirectory=Never 則保證啟動時不會把它帶進發佈物。 -->
+		<Content Include="$(MSBuildProjectDirectory)/ExternalRsrc-Private/**/*"
+		         Exclude="$(MSBuildProjectDirectory)/ExternalRsrc-Private/**/.gitkeep;$(MSBuildProjectDirectory)/ExternalRsrc-Private/.gitkeep;$(MSBuildProjectDirectory)/ExternalRsrc-Private/**/.gitignore;$(MSBuildProjectDirectory)/ExternalRsrc-Private/.gitignore"
+		         Link="%(RecursiveDir)%(Filename)%(Extension)"
+		         CopyToOutputDirectory="Always"
+		         CopyToPublishDirectory="Never"
+		         ExcludeFromSingleFile="true" />
+	</ItemGroup>
 
-	 Avalonia 的遙測目標（AvaloniaStats）只在 `UsedAvaloniaProducts` 非空時執行，
-	 而它會寫 `%LOCALAPPDATA%\AvaloniaUI\BuildServices\buildtasks.log`：
-	 該路徑不可寫時建置會在編譯之前以 MSB4018 失敗，錯誤訊息看起來與程式碼無關。
-	 清空本屬性即可讓該目標整支不執行。 -->
-	<PropertyGroup>
-		<UsedAvaloniaProducts></UsedAvaloniaProducts>
-	</PropertyGroup>
+	<!-- 把已按專案引用順序解掉衝突的公開 ExternalRsrc 補進發佈清單。
+	     AfterTargets 選 ComputeResolvedFilesToPublishList：它在 SDK 收集完
+	     CopyToPublishDirectory 項目之後、重複相對路徑檢查之前執行；從這裡加入的項目
+	     不會與被引用專案的同名檔重複，因為 GetCopyToOutputDirectoryItems 已把
+	     被當前專案覆蓋的來源移掉，而我們的 Content 本身不進發佈收集。 -->
+	<Target Name="_TswgExternalRsrcToPublish"
+	        AfterTargets="ComputeResolvedFilesToPublishList"
+	        DependsOnTargets="GetCopyToOutputDirectoryItems"
+	        Condition="'$(TargetPlatformIdentifier)' != 'android'">
+		<ItemGroup>
+			<_TswgExternalRsrcPublish Include="@(AllItemsFullPathWithTargetPath)"
+			        Condition="$([System.String]::Copy('%(FullPath)').Contains('ExternalRsrc')) and !$([System.String]::Copy('%(FullPath)').Contains('ExternalRsrc-Private'))">
+				<RelativePath>%(TargetPath)</RelativePath>
+				<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+				<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+			</_TswgExternalRsrcPublish>
+			<ResolvedFileToPublish Include="@(_TswgExternalRsrcPublish)" />
+		</ItemGroup>
+	</Target>
+
+	<!-- Android 入口要把合併後的外部資源當成 APK assets 打包；只在 Android 目標匯入。 -->
+	<Import Project="$(MSBuildThisFileDirectory)ExternalRsrc.Android.targets"
+	        Condition="'$(TargetPlatformIdentifier)' == 'android'" />
+
 </Project>

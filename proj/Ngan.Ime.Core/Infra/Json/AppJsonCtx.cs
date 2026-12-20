@@ -11,7 +11,7 @@ using System.Text.Json.Serialization;
 凡是「上網線」的型別、以及「要按名讀寫成員」的型別，都必須在此登記，
 否則症狀是「本機 debug 正常、AOT 發佈後才炸」。
 
-*登記清單不在這裡*：`[JsonSerializable]` 由 `proj/Ngan.Ime.Frontend/Ngan.Ime.Scripts` 的
+*登記清單不在這裡*：`[JsonSerializable]` 由 `proj/Ngan.Ime.Scripts` 的
 `GenAppJsonCtx` 掃描 {{nameof(IAppSerializable)}} 的實現者後生成到
 `Tsinswreng.SrcGen/Ngan.Ime.Gen.g.cs`。本檔只留「執行期選項」與「轉換器清單」的接口。
 

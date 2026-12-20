@@ -18,6 +18,8 @@
 	<ItemGroup>
 		<!-- 檔案／進程／路徑工具，與模板及其他倉庫的 Scripts 一致。 -->
 		<PackageReference Include="Tsinswreng.CsSh" Version="0.3.0-alpha" />
+		<!-- 發版命令要讀倉庫狀態（分支、提交、是否已推送、工作區是否乾淨）。 -->
+		<PackageReference Include="LibGit2Sharp" Version="0.32.0" />
 		<!-- GenAppJsonCtx：以 Roslyn 載入 Ngan.Ime.Core 專案、按語義分析收集標記接口的實現者。 -->
 		<PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="4.8.0" />
 		<PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" Version="4.8.0" />

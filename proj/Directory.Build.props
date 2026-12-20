@@ -1,47 +1,76 @@
 <Project>
-	<!-- 本地庫路徑屬性 TswgLibsDir，定義在倉庫根 TswgLibs.props。
-		 本檔是整個 proj/ 的共同地基，故只導入一次。 -->
-	<Import Project="$(MSBuildThisFileDirectory)../TswgLibs.props" />
-
-	<!-- 所有專案共用的編譯設定。個別專案（Core／Rime／GUI 頭）只在必要時覆寫。 -->
+	<!-- 本地庫路徑屬性 TswgLibsDir，定義在同目錄 TswgLibs.props。
+		 必須放在使用它的 ItemGroup 之前：MSBuild 逐行求值，導入晚了屬性就是空的。 -->
+	<Import Project="$(MSBuildThisFileDirectory)TswgLibs.props" />
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<!-- ── 全產品唯一的目標框架宣告 ──
+			 每年升級只改這一行；平台頭（Android／Browser／iOS）各自用
+			 $(NetTfm)-android 這類後綴，不再另寫版本號。
+			 注意：MSBuild 只會自動採用「最近一份」Directory.Build.props，
+			 所以 Avalonia/Directory.Build.props 必須手動 import 本檔。 -->
+		<NetTfm>net11.0</NetTfm>
+		<TargetFramework>$(NetTfm)</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
-		<LangVersion>latest</LangVersion>
+		<PublishAot>true</PublishAot>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-
-		<!-- 全域不開 PublishAot：只有需要 NativeAOT 的專案（Core／Rime／Windows／TSF）
-			 在自己的 csproj 打開。開在這裡會讓 Android／Browser 還原時去找桌面版 ILCompiler。 -->
-		<PublishAot>false</PublishAot>
 	</PropertyGroup>
+	<ItemGroup>
+		<!-- 型別別名：前端有自己的 TypeAlias.cs，故由 Avalonia/Directory.Build.props 設 NoProjTypeAlias 跳過這份。 -->
+		<Compile Include="$(MSBuildThisFileDirectory)TypeAlias.cs" Condition="'$(NoProjTypeAlias)' != 'true'" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.8"/>
+		<PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.0" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.1" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.0" />
+	</ItemGroup>
 
 	<ItemGroup>
-		<!-- 類型別名（i32／str／nil…）全專案共用；全域 using 由各自專案按需引入
-			 （Scripts／Doc 不需要 Ngan.Ime.Infra.* 這些命名空間）。 -->
-		<Compile Include="$(MSBuildThisFileDirectory)_shared/TypeAlias.cs" />
+		<!-- 強類型 Id 的無參構造器要生成新 ULID（見 proj/UInt128Template.typedid）。
+			 它本是 CsU128Id 的傳遞依賴，但 .typedid 那個模板不能寫 using、只能用全限定名，故在此顯式宣告。 -->
+		<PackageReference Include="Ulid" Version="1.3.4" />
 	</ItemGroup>
 
 	<!-- ── 本地基礎庫 ──
-		 一律走 ProjectReference（NuGet 上的 0.0.1-alpha 與本地 API 已對不上）。
-		 換版本、加庫只改這一處，不會出現某個專案還引用舊路徑。 -->
+		 這些是所有業務／服務端專案共用的地基，故一律寫在這裡而不是各 csproj：
+		 換版本、加庫都只改一處，不會出現「某個專案還引用舊路徑」這種漂移。
+
+		 路徑一律寫成 $(TswgLibsDir) + 庫目錄名，TswgLibsDir 定義在同目錄 TswgLibs.props，
+		 故 TswgLib 改名或搬家時只需改那一個檔案。 -->
 	<ItemGroup>
 		<ProjectReference Include="$(TswgLibsDir)CsCore/proj/Tsinswreng.CsCore/Tsinswreng.CsCore.csproj" />
+		<!-- 日誌門面：Ngan.Ime 的 AppLog 需要覆寫 DelegatingLogger 的 IsEnabled／Log 來做 MinLevel 閘門，
+			 NuGet 0.0.1-alpha 的 DelegatingLogger 沒有 virtual，故沿用本地源（與 2026-11-09 基底一致）。 -->
 		<ProjectReference Include="$(TswgLibsDir)CsLog/proj/Tsinswreng.CsLog/Tsinswreng.CsLog.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsTempus/proj/Tsinswreng.CsTempus/Tsinswreng.CsTempus.csproj" />
 		<ProjectReference Include="$(TswgLibsDir)CsKeyNode/proj/Tsinswreng.CsKeyNode/Tsinswreng.CsKeyNode.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsErr/proj/Tsinswreng.CsErr/Tsinswreng.CsErr.csproj" />
+		<!-- WebAns/IWebAns/TypedErrView 都在 CsErr.Results（傳輸包絡），不是 CsErr 本體。 -->
+		<ProjectReference Include="$(TswgLibsDir)CsErr/proj/Tsinswreng.CsErr.Results/Tsinswreng.CsErr.Results.csproj" />
+		<!-- JSON 序列化門面（IJsonSerializer）與強類型值轉換器（JsonConvtr）。 -->
+		<ProjectReference Include="$(TswgLibsDir)CsJson/proj/Tsinswreng.CsJson/Tsinswreng.CsJson.csproj" />
+		<!-- jsonr：配置檔用人手寫的無轉義格式，讀寫前先在這一層轉成 JSONC。 -->
+		<ProjectReference Include="$(TswgLibsDir)Jsonr/proj/Tsinswreng.CsJsonr/Tsinswreng.CsJsonr.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsI18n/proj/Tsinswreng.CsI18n/Tsinswreng.CsI18n.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsU128Id/proj/Tsinswreng.CsU128Id/Tsinswreng.CsU128Id.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsRefl/proj/Tsinswreng.CsRefl/Tsinswreng.CsRefl.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsSql/proj/Tsinswreng.CsSql/Tsinswreng.CsSql.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsEntity/proj/Tsinswreng.CsEntity/Tsinswreng.CsEntity.csproj" />
+		<!-- 配置骨架（鍵、多源疊加、按路徑取值）與 JSON 格式包。 -->
 		<ProjectReference Include="$(TswgLibsDir)CsCfg/proj/Tsinswreng.CsCfg/Tsinswreng.CsCfg.csproj" />
 		<ProjectReference Include="$(TswgLibsDir)CsCfg/proj/Tsinswreng.CsCfg.Json/Tsinswreng.CsCfg.Json.csproj" />
-		<ProjectReference Include="$(TswgLibsDir)CsErr/proj/Tsinswreng.CsErr/Tsinswreng.CsErr.csproj" />
-		<ProjectReference Include="$(TswgLibsDir)CsJson/proj/Tsinswreng.CsJson/Tsinswreng.CsJson.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsCfg/proj/Tsinswreng.CsCfg.Jsonr/Tsinswreng.CsCfg.Jsonr.csproj" />
+		<!-- Ngan.Ime 特有：邏輯頁碼、原生互操作。 -->
 		<ProjectReference Include="$(TswgLibsDir)CsPage/proj/Tsinswreng.CsPage/Tsinswreng.CsPage.csproj" />
 		<ProjectReference Include="$(TswgLibsDir)CsInterop/proj/Tsinswreng.CsInterop/Tsinswreng.CsInterop.csproj" />
 	</ItemGroup>
 
-	<!-- 依賴注入與日誌抽象：各層都會用，版本集中在此。 -->
+	<!-- ── 強類型 Id ──
+		 StronglyTypedId 源生成器 ＋ 自訂模板（UInt128 為底、對外 Low64Base）。
+		 模板放在 proj\ 根，故任何專案宣告 [StronglyTypedId] 都能用到同一個模板。 -->
 	<ItemGroup>
-		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.8" />
-		<PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.8" />
-		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.8" />
-		<PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.8" />
+		<PackageReference Include="StronglyTypedId" Version="1.0.0-beta08" />
+		<AdditionalFiles Include="$(MSBuildThisFileDirectory)UInt128Template.typedid" />
 	</ItemGroup>
 </Project>

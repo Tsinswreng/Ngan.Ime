@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>$(NetTfm)-android</TargetFramework>
+		<RootNamespace>Ngan.Ime.Android</RootNamespace>
+		<!-- 最低支援 API 23（Android 6.0）。 -->
+		<SupportedOSPlatformVersion>23</SupportedOSPlatformVersion>
+		<ApplicationId>Tsinswreng.Ngan.Ime</ApplicationId>
+		<ApplicationVersion>1</ApplicationVersion>
+		<ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
+		<AndroidPackageFormat>apk</AndroidPackageFormat>
+		<AcceptAndroidSDKLicenses>true</AcceptAndroidSDKLicenses>
+
+		<!-- 日常建置與偵錯用 Mono 執行時：啟動快、可熱重載。 -->
+		<UseMonoRuntime>true</UseMonoRuntime>
+		<AndroidEnableAot>false</AndroidEnableAot>
+		<AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+		<PublishAot>false</PublishAot>
+		<PublishTrimmed Condition="'$(Configuration)' == 'Debug'">false</PublishTrimmed>
+		<PublishTrimmed Condition="'$(Configuration)' != 'Debug'">true</PublishTrimmed>
+		<TrimMode>link</TrimMode>
+		<AndroidLinkMode Condition="'$(Configuration)' == 'Debug'">None</AndroidLinkMode>
+		<AndroidLinkMode Condition="'$(Configuration)' != 'Debug'">Full</AndroidLinkMode>
+		<AllowMissingPrunePackageData>true</AllowMissingPrunePackageData>
+	</PropertyGroup>
+
+	<!--
+		.NET Android NativeAOT workloads before the customer-app fix can drop the
+		TLS trust-manager JNI callback because it is referenced only from Java.
+		Keep and export the symbol using the workaround from dotnet/runtime#129872.
+	-->
+	<ItemGroup Condition="'$(PublishAot)' == 'true'">
+		<IlcArg Include="--export-dynamic-symbol:Java_net_dot_android_crypto_DotnetProxyTrustManager_verifyRemoteCertificate" />
+		<LinkerArg Include="-Wl,-u,Java_net_dot_android_crypto_DotnetProxyTrustManager_verifyRemoteCertificate" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Avalonia.Android" Version="$(AvaloniaVersion)" />
+		<PackageReference Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.0.1.15" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<AndroidResource Include="Icon.png">
+			<Link>Resources\drawable\Icon.png</Link>
+		</AndroidResource>
+		<AndroidResource Include="Resources\xml\ime_method.xml" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="$(TswgLibsDir)CsTools/proj/Tsinswreng.CsTools/Tsinswreng.CsTools.csproj" />
+		<ProjectReference Include="..\Ngan.Ime.UI\Ngan.Ime.UI.csproj" />
+		<ProjectReference Include="..\..\Ngan.Ime.Rime\Ngan.Ime.Rime.csproj" />
+		<ProjectReference Include="..\..\Ngan.Ime.Backend\Ngan.Ime.Backend.csproj" />
+	</ItemGroup>
+
+
+	<!-- 構建期生成語言包並複製到輸出目錄（見該檔頂部說明）。 -->
+	<Import Project="..\..\LangPack.targets" />
+
+</Project>

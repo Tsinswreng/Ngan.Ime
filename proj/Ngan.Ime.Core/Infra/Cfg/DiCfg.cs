@@ -8,7 +8,7 @@ using Tsinswreng.CsCfg;
 
 *寫法照文檔約定*：`public static class DiXxx` ＋ `SetupXxx(this IServiceCollection z)`。
 
-*為什麼要傳入門面*：門面是 {{nameof(AppCfg)}} 這一個實例，這裡只管註冊，不決定它從哪來。
+*為什麼要傳入門面*：門面是 AppCfg 這一個實例，這裡只管註冊，不決定它從哪來。
 
 *同一個實例註冊四種寬度*：門面同時是讀者、訪問器與聚合層，
 但注入方不該為了讀一個值而拿到寫入能力。故按需注入：

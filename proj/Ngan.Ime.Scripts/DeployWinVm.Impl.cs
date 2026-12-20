@@ -20,40 +20,46 @@ internal static partial class DeployWinVm{
 	[Doc($$"""
 	TSF 專案（x64，被 explorer 載入）。
 	""")]
-	const str TsfCsprojRelPath = "proj/Ngan.Ime.Frontend/Ngan.Ime.Tsf.Windows/Ngan.Ime.Tsf.Windows.csproj";
+	const str TsfCsprojRelPath = "proj/Ngan.Ime.Tsf.Windows/Ngan.Ime.Tsf.Windows.csproj";
 
 	[Doc($$"""
 	TSF 專案目錄。
 	""")]
-	const str TsfProjRelPath = "proj/Ngan.Ime.Frontend/Ngan.Ime.Tsf.Windows";
+	const str TsfProjRelPath = "proj/Ngan.Ime.Tsf.Windows";
 
 	[Doc($$"""
 	註冊工具專案（x64）。
 	""")]
-	const str RegCsprojRelPath = "proj/Ngan.Ime.Frontend/Ngan.Ime.Tsf.Registration/Ngan.Ime.Tsf.Registration.csproj";
+	const str RegCsprojRelPath = "proj/Ngan.Ime.Tsf.Registration/Ngan.Ime.Tsf.Registration.csproj";
 
 	[Doc($$"""
 	註冊工具專案目錄。
 	""")]
-	const str RegProjRelPath = "proj/Ngan.Ime.Frontend/Ngan.Ime.Tsf.Registration";
+	const str RegProjRelPath = "proj/Ngan.Ime.Tsf.Registration";
 
 	[Doc($$"""
 	Windows 服務端專案（x86，要載 x86 的 rime.dll）。
 	""")]
-	const str ServerCsprojRelPath = "proj/Ngan.Ime.Frontend/Ngan.Ime.Windows/Ngan.Ime.Windows.csproj";
+	const str ServerCsprojRelPath = "proj/Avalonia/Ngan.Ime.Windows/Ngan.Ime.Windows.csproj";
 
 	[Doc($$"""
-	服務端的配置檔；要一起放進發布輸出（儲存區根目錄＝執行檔目錄）。
+	機器私有配置來源；部署時複製到服務端目錄的 Data/App.json（配置是數據）。
 	""")]
-	static readonly str[] ServerCfgFiles = ["Ngan.Ime.Ro.jsonc", "Ngan.Ime.Rw.jsonc"];
+	const str PrivCfgRelPath = ".Private/Ngan.Ime.Windows.Rw.jsonc";
+
+	[Doc("用戶資料目錄名。")]
+	const str DataDirName = "Data";
+
+	[Doc("只讀配置檔名。")]
+	const str RoCfgFileName = "App.json";
 
 	[Doc($$"""
 	服務端原始碼目錄（與其依賴），用來判斷是否需要重建。
 	""")]
 	static readonly str[] ServerSrcRelPaths = [
-		"proj/Ngan.Ime.Frontend/Ngan.Ime.Windows",
-		"proj/Ngan.Ime.Frontend/Ngan.Ime.UI",
-		"proj/Ngan.Ime.Frontend/Ngan.Ime.Backend",
+		"proj/Avalonia/Ngan.Ime.Windows",
+		"proj/Avalonia/Ngan.Ime.UI",
+		"proj/Ngan.Ime.Backend",
 		"proj/Ngan.Ime.Core",
 		"proj/Ngan.Ime.Rime",
 	];
@@ -119,7 +125,7 @@ internal static partial class DeployWinVm{
 				case "restartexplorer": O.RestartExplorer = true; break;
 				case "dryrun": O.DryRun = true; break;
 				case "help": case "h":
-					Console.Error.WriteLine("用法: dotnet run --project proj/Ngan.Ime.Frontend/Ngan.Ime.Scripts -- DeployWinVm [-Fast] [-NoBuild] [-StartVm] [-OpenNotepad] [-SkipSmoke] [-RestartExplorer] [-DryRun]");
+					Console.Error.WriteLine("用法: dotnet run --project proj/Ngan.Ime.Scripts -- DeployWinVm [-Fast] [-NoBuild] [-StartVm] [-OpenNotepad] [-SkipSmoke] [-RestartExplorer] [-DryRun]");
 					Environment.Exit(0);
 					break;
 				default:
@@ -218,17 +224,16 @@ internal static partial class DeployWinVm{
 	}
 
 	private static async partial Task<nil> Stage(WinVmOpts O, WinVmPaths P, CT Ct, bool DryRun){
-		// 把配置檔一起放進服務端目錄：服務端以執行檔目錄為儲存區根，找不到配置就會用默認值。
-		var serverProj = P.RepoRoot/"proj/Ngan.Ime.Frontend/Ngan.Ime.Windows";
-		foreach(var name in ServerCfgFiles){
-			var src = serverProj/name;
-			if(IsFile(src)){
-				if(!DryRun){
-					Cp(src, P.ServerPublish/name, new CpOptions(Overwrite: true));
-				}
-			}else{
-				Console.Error.WriteLine($"[DeployWinVm] 警告：缺少配置檔 {src}（服務端會用鍵上默認值）。");
+		// 把配置放進服務端目錄的 Data/ 下：配置是數據，服務端從 GetDataDir() 讀取。
+		var src = P.RepoRoot/PrivCfgRelPath;
+		if(IsFile(src)){
+			if(!DryRun){
+				var dstDir = P.ServerPublish/DataDirName;
+				Mkdir(dstDir);
+				Cp(src, dstDir/RoCfgFileName, new CpOptions(Overwrite: true));
 			}
+		}else{
+			Console.Error.WriteLine($"[DeployWinVm] 警告：缺少私有配置 {src}（服務端會用鍵上默認值）。");
 		}
 
 		if(!DryRun){

@@ -1,0 +1,51 @@
+<Project>
+
+	<!-- Android 的外部資源打包。
+		 Android 的 APK 是唯讀的，GetBaseDir 又是裝置上的外部私有目錄，建置期寫不進去；
+		 所以先由這裡把各專案的公開 ExternalRsrc（含被引用專案）合併成 APK assets，
+		 執行時再由程式複製到 GetBaseDir（見 Ngan.Ime.Android/ExternalRsrcDeployer）。
+		 Private 不會進 APK。 -->
+
+	<PropertyGroup>
+		<!-- 與執行期程式碼裡的 ExternalRsrcDeployer.ManifestAssetName／ManifestVersion 對應；
+		     改格式時兩邊要一起改。 -->
+		<_TswgExternalRsrcManifestAsset>TswgExternalRsrc.manifest</_TswgExternalRsrcManifestAsset>
+		<_TswgExternalRsrcManifestVersion>1</_TswgExternalRsrcManifestVersion>
+	</PropertyGroup>
+
+	<Target Name="_TswgMkExternalRsrcAndroidAssets"
+	        BeforeTargets="_ComputeAndroidAssetsPaths"
+	        DependsOnTargets="GetCopyToOutputDirectoryItems"
+	        Condition="'$(TargetPlatformIdentifier)' == 'android'">
+		<ItemGroup>
+			<!-- 1: GetCopyToOutputDirectoryItems 已按專案引用順序收集並解掉同名衝突，
+			     這裡只挑出來源的公開 ExternalRsrc；Private 的全路徑含有不同目錄名，故排除。
+			     用 FullPath 判斷而不是自訂 metadata，因為 SDK 收集內容時預設只保留
+			     CopyToOutputDirectory／TargetPath，自訂 metadata 會在傳遞中遺失。 -->
+			<_TswgExternalRsrcAsset Include="@(AllItemsFullPathWithTargetPath)"
+			        Condition="$([System.String]::Copy('%(FullPath)').Contains('ExternalRsrc')) and !$([System.String]::Copy('%(FullPath)').Contains('ExternalRsrc-Private'))">
+				<Link>%(TargetPath)</Link>
+			</_TswgExternalRsrcAsset>
+			<AndroidAsset Include="@(_TswgExternalRsrcAsset)" />
+		</ItemGroup>
+
+		<!-- 2: 產生執行期清單。第一個元素固定是格式版本，後續每行是一個相對路徑。
+		     不能用 AssetManager.List 遞迴判斷目錄與空檔（兩者在 list 回傳值上不可靠區分），
+		     故由建置期把確定檔案寫成清單。 -->
+		<ItemGroup>
+			<_TswgExternalRsrcManifestLine Include="$(_TswgExternalRsrcManifestVersion)" />
+			<_TswgExternalRsrcManifestLine Include="@(_TswgExternalRsrcAsset->'%(TargetPath)')" />
+		</ItemGroup>
+		<MakeDir Directories="$(IntermediateOutputPath)" />
+		<WriteLinesToFile File="$(IntermediateOutputPath)$(_TswgExternalRsrcManifestAsset)"
+		                  Lines="@(_TswgExternalRsrcManifestLine)"
+		                  Overwrite="true" />
+		<ItemGroup>
+			<!-- 清單自己也是 asset，但不在清單內容裡，故執行期不會把它複製到 GetBaseDir。 -->
+			<AndroidAsset Include="$(IntermediateOutputPath)$(_TswgExternalRsrcManifestAsset)">
+				<Link>$(_TswgExternalRsrcManifestAsset)</Link>
+			</AndroidAsset>
+		</ItemGroup>
+	</Target>
+
+</Project>

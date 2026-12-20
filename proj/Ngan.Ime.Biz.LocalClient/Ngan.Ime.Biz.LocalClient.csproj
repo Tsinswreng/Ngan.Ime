@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<RootNamespace>Ngan.Ime.Biz.LocalClient</RootNamespace>
+		<OutputType>Library</OutputType>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="../Ngan.Ime.Core/Ngan.Ime.Core.csproj" />
+		<ProjectReference Include="../Ngan.Ime.Biz/Ngan.Ime.Biz.csproj" />
+	</ItemGroup>
+
+</Project>

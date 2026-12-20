@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<RootNamespace>Ngan.Ime.Windows</RootNamespace>
+		<!-- Windows 桌面宿主是正式入口，TFM 加 -windows 以解析 Windows 專屬套件與 API。 -->
+		<TargetFramework>$(NetTfm)-windows</TargetFramework>
+		<PublishAot>true</PublishAot>
+		<!-- NAudio WASAPI uses built-in COM interop; keep it enabled for the Windows prototype. -->
+		<BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+		<ApplicationManifest>app.manifest</ApplicationManifest>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+		<!--Condition below is needed to remove AvaloniaUI.DiagnosticsSupport package from build output in Release configuration.-->
+		<PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3">
+			<IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+			<PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+		</PackageReference>
+		<!-- 只有 Windows 宿主採 WASAPI，故 NAudio 寫在這裡而不是前端共通 props。 -->
+		<PackageReference Include="NAudio" Version="2.2.1" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- 管道協議契約：與外殼、測試共用同一份型別與解析器。 -->
+		<Compile Include="$(MSBuildThisFileDirectory)../../_shared/TsfIpc.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Ngan.Ime.UI\Ngan.Ime.UI.csproj" />
+		<ProjectReference Include="..\..\Ngan.Ime.Rime\Ngan.Ime.Rime.csproj" />
+		<ProjectReference Include="..\..\Ngan.Ime.Backend\Ngan.Ime.Backend.csproj" />
+	</ItemGroup>
+
+
+	<!-- 構建期生成語言包並複製到輸出目錄（見該檔頂部說明）。 -->
+	<Import Project="..\..\LangPack.targets" />
+
+</Project>

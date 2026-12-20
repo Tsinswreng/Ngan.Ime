@@ -1,7 +1,7 @@
 namespace Ngan.Ime.Doc.Core;
 
 
-[Doc($$"""
+[Tsinswreng.CsCore.Doc($$"""
 #H[用途][
 	`ImeState` 是整個輸入鏈的狀態樞紐。
 	它接收按鍵事件，按順序分發給 `IImeKeyProcessor`，再通知 `AfterInput`。

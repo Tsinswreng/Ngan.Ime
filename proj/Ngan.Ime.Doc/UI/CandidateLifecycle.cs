@@ -1,7 +1,7 @@
 namespace Ngan.Ime.Doc.UI;
 
 
-[Doc($$"""
+[Tsinswreng.CsCore.Doc($$"""
 #H[用途][
 	此文專門說明 Ngan.Ime 候選詞的完整鏈路與生命週期。
 	範圍包括：

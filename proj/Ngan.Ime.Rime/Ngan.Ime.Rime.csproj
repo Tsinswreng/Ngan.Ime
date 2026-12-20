@@ -13,6 +13,7 @@
 	<ItemGroup>
 		<!-- Core 抽象；Rime.Api 是原生 ABI 的托管鏡像（不在 TswgLib，故單獨引用）。 -->
 		<ProjectReference Include="..\Ngan.Ime.Core\Ngan.Ime.Core.csproj" />
+		<ProjectReference Include="..\Ngan.Ime.Biz.LocalClient\Ngan.Ime.Biz.LocalClient.csproj" />
 		<ProjectReference Include="..\..\..\CsRimeApi\proj\Rime.Api\Rime.Api.csproj" />
 	</ItemGroup>
 

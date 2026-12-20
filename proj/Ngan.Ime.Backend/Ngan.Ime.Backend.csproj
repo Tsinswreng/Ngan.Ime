@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>Library</OutputType>
+		<AssemblyName>Ngan.Ime.Backend</AssemblyName>
+		<RootNamespace>Ngan.Ime.Backend</RootNamespace>
+	</PropertyGroup>
+	<ItemGroup>
+		<ProjectReference Include="../Ngan.Ime.Core/Ngan.Ime.Core.csproj" />
+	</ItemGroup>
+</Project>

@@ -6,7 +6,7 @@ using Tsinswreng.CsKeyNode;
 客戶端配置鍵族（CsKeyNode）。
 
 *鍵與值分離*：鍵在這裡聲明（有靜態型別、有默認值、可跳轉），值從
-{{nameof(AppCfg)}} 的兩個源裡按路徑取。業務側一律用 `AppCfg.Inst.Get(KeysAppCfg.Xxx)`，
+AppCfg 的兩個源裡按路徑取。業務側一律用 `AppCfg.Inst.Get(KeysAppCfg.Xxx)`，
 不得出現字符串鍵名。
 
 *路徑是分段而非字符串*：取值收的是路徑段清單，所以鍵裡的 `MkrKeyNode` 分隔符只用於顯示與日誌，
@@ -31,7 +31,10 @@ public class KeysAppCfg : KeysDeclBase<KeysAppCfg>, IStaticKeysDecl {
 
 	這裡的默認值是默認檔名的*唯一*出處。
 	""")]
-	public static KeyNode<str> RwCfgPath = Mk(null, [nameof(RwCfgPath)], "Ngan.Ime.Rw.jsonc");
+	public static KeyNode<str> RwCfgPath = Mk(null, [nameof(RwCfgPath)], "App.Rw.json");
+
+	[Doc("界面語言代碼，例如 `zh-Hant`、`en`；空串等於沒設，會退回鍵上的默認值。")]
+	public static KeyNode<str> Lang = Mk(null, [nameof(Lang)], "zh-Hant");
 
 	[Doc("""
 	日誌級別。宿主在讀完配置後把這個值套到 `AppLog.MinLevel` 與檔案 sink 上。

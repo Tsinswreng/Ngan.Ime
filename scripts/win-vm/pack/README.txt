@@ -12,7 +12,7 @@
   Ngan.Ime.Windows.exe              服務端（x86），載入 Rime 引擎、顯示候選窗
   Ngan.Ime.*.dll / *.dll            服務端執行時依賴（Skia、HarfBuzz 等）
   Ngan.Ime.Tsf.Registration.exe     註冊工具（x64，需 .NET 10 桌面執行時）
-  Ngan.Ime.Rw.jsonc                 本機配置：至少要填 Librime.DllPath
+  Data\App.json                 本機配置：至少要填 Librime.DllPath
   install.ps1                       安裝（管理員）
   install-user.cmd                  只把本版本加進使用者的輸入法清單（本人身分）
   uninstall.ps1                     卸載本版本（管理員）
@@ -31,7 +31,7 @@
   4. 註冊機器層 COM／profile，並把新 profile 加進目前使用者的輸入法清單；
   5. 建立這一版的排程工作 NganIme-Server-v<版本>，登入時自動啟動服務端。
 
-安裝前要先填好 Ngan.Ime.Rw.jsonc：
+安裝前要先填好 Data\App.json：
 
   Librime.DllPath            必填，32 位元的 rime.dll（例如小狼毫 weasel 的 rime.dll）
   Librime.RimeTraits.user_data_dir

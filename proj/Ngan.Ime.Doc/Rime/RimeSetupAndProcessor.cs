@@ -1,7 +1,7 @@
 namespace Ngan.Ime.Doc.Rime;
 
 
-[Doc($$"""
+[Tsinswreng.CsCore.Doc($$"""
 #H[用途][
 	`RimeSetup` 負責載入 `librime.so`、初始化 traits、建立 session。
 	`RimeKeyProcessor` 負責把按鍵轉成 Rime key code 並送入 session。
@@ -9,8 +9,8 @@ namespace Ngan.Ime.Doc.Rime;
 
 #H[Android 初始化][
 	Android 端在 `Application` 啟動時初始化雙源配置：
-	- `Ngan.Ime.Ro.jsonc` 只提供 `RwCfgPath`
-	- `Ngan.Ime.Rw.jsonc` 提供 `Librime` 結構
+	- `Data/App.json` 只提供 `RwCfgPath`
+	- `Data/App.Rw.json` 提供 `Librime` 結構
 	- 宿主再把實際 `DllPath`、`RimeTraits.user_data_dir`、`RimeTraits.distribution_code_name`、`RimeTraits.app_name` 寫入可寫層
 	- 之後由 `RimeSetup.Inst` 從 `AppCfg.Inst` 讀取配置並完成初始化
 	- 另外新增 `RimeWarmup`：`Application` 與 Android IME `OnCreate()` 會在後台先觸發一次預熱

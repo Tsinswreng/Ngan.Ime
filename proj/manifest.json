@@ -1,0 +1,12 @@
+{
+  "GeneratedAt": "2026-12-20T00:00:00+08:00",
+  "Product": {
+    "SemVer": "0.1.0",
+    "VerSeq": 1,
+    "GitUrl": "https://github.com/Tsinswreng/Avalime",
+    "Branch": "master",
+    "Commit": "0000000000000000000000000000000000000000",
+    "CommittedAt": "2026-12-20T00:00:00+08:00",
+    "Dirty": true
+  }
+}

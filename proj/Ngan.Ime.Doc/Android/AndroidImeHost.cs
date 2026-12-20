@@ -1,7 +1,7 @@
 namespace Ngan.Ime.Doc.Android;
 
 
-[Doc($$"""
+[Tsinswreng.CsCore.Doc($$"""
 #H[用途][
 	Android 端是標準 `InputMethodService` 宿主。
 	它把 Avalonia 視圖包進 `AvaloniaView`，並回傳給系統輸入法窗口。
@@ -78,13 +78,13 @@ namespace Ngan.Ime.Doc.Android;
 	`Application` 與 `InputMethodService.OnCreate()` 各建一個容器，但兩者的服務清單都由 `DiXxx` 提供，不再各貼一份：
 	- `SetupCore()`：JSON 序列化門面
 	- `AddAppLog(new AndroidLogger(...))`：日誌內層走 logcat，並把 `ILogger` 接到同一個門面
-	- `AddSingleton<I_GetBaseDir>(ExternalFilesBaseDirMgr.Inst)`：儲存區＝外部私有目錄
+	- `AddSingleton<IAppPaths>(AppPathsAndroidExternalFilesDir.Inst)`：儲存區＝外部私有目錄
 	- `SetupCfg(AppCfg.Inst)`：配置門面按四種寬度註冊
 	- `SetupRime()`：`RimeSetup`、`IRimeLogSource`、`IImeKeyProcessor`、`ISvcIme`
 	- `SetupAndroid()`、`SetupUi()`
 	- 鍵盤宿主與剪貼簿需要執行期實例，故各自註冊（IME 服務用 `() => this`）
 
-	配置在 `Application` 建構子接好（`AppCfg.Inst.Setup(ExternalFilesBaseDirMgr.Inst)`），
+	配置在 `Application` 建構子接好（`AppCfg.Inst.Setup(AppPathsAndroidExternalFilesDir.Inst)`），
 	早於任何取配置的地方；`Di.SvcProvider` 由各自入口賦值。
 	`AppLog.Inst.InnerLogger` 在 Android `Application` 啟動時切到 `AndroidLogger`，Release 也可直接進 logcat。
 ]
@@ -110,8 +110,8 @@ namespace Ngan.Ime.Doc.Android;
 
 	現在做法是：
 	- 將原生庫內容以非 `.so` 文件名（如 `librime.bin`）作為 `AndroidAsset` 打包進 APK
-	- `Ngan.Ime.Ro.jsonc` 放在 App 私有目錄，只保存 `RwCfgPath`
-	- 若 `/sdcard/Android/.../files/Ngan.Ime.Rw.jsonc` 不存在，則從 APK 資產複製一份初始配置
+	- `Data/App.json` 放在 App 私有目錄，只保存 `RwCfgPath`
+	- 若 `/sdcard/Android/.../files/Data/App.Rw.json` 不存在，則從 APK 資產複製一份初始配置
 	- 啟動時解包 `librime.bin` 到 App 私有目錄並還原成 `librime.so`
 	- 再把實際 `DllPath`、`user_data_dir`、`distribution_code_name`、`app_name` 寫入雙源配置的可寫層，供 `RimeSetup` 按配置讀取
 ]

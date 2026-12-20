@@ -11,17 +11,17 @@ internal static partial class PubWinX86{
 	[Doc($$"""
 	TSF 外殼專案（x64，被應用行程載入）。
 	""")]
-	const str TsfCsprojRelPath = "proj/Ngan.Ime.Frontend/Ngan.Ime.Tsf.Windows/Ngan.Ime.Tsf.Windows.csproj";
+	const str TsfCsprojRelPath = "proj/Ngan.Ime.Tsf.Windows/Ngan.Ime.Tsf.Windows.csproj";
 
 	[Doc($$"""
 	服務端專案（x86，載入 rime.dll）。
 	""")]
-	const str ServerCsprojRelPath = "proj/Ngan.Ime.Frontend/Ngan.Ime.Windows/Ngan.Ime.Windows.csproj";
+	const str ServerCsprojRelPath = "proj/Avalonia/Ngan.Ime.Windows/Ngan.Ime.Windows.csproj";
 
 	[Doc($$"""
 	註冊工具專案（x64，框架依賴）。
 	""")]
-	const str RegCsprojRelPath = "proj/Ngan.Ime.Frontend/Ngan.Ime.Tsf.Registration/Ngan.Ime.Tsf.Registration.csproj";
+	const str RegCsprojRelPath = "proj/Ngan.Ime.Tsf.Registration/Ngan.Ime.Tsf.Registration.csproj";
 
 	[Doc($$"""
 	安裝腳本與說明的來源目錄。
@@ -29,9 +29,9 @@ internal static partial class PubWinX86{
 	const str PackRelPath = "scripts/win-vm/pack";
 
 	[Doc($$"""
-	機器私有資源目錄（正式設定檔的來源；不進版控）。
+	機器私有配置的來源（不進版控）；發佈時複製到產品目錄的 Data/ 下。
 	""")]
-	const str PrivRsrcRelPath = "proj/Ngan.Ime.Frontend/Ngan.Ime.Windows/ExternalRsrc.Private";
+	const str PrivCfgRelPath = ".Private/Ngan.Ime.Windows.Rw.jsonc";
 
 	[Doc($$"""
 	預設輸出目錄（相對倉庫根）；`artifacts/` 已在 .gitignore 裡。
@@ -71,12 +71,15 @@ internal static partial class PubWinX86{
 	[Doc($$"""
 	服務端啟動時讀的配置檔名；安裝腳本要靠它拿 rime.dll 路徑。
 	""")]
-	const str RwCfgFileName = "Ngan.Ime.Rw.jsonc";
+	const str RwCfgFileName = "App.Rw.json";
 
 	[Doc($$"""
 	只讀配置檔名；與可寫配置一起放進包裡。
 	""")]
-	const str RoCfgFileName = "Ngan.Ime.Ro.jsonc";
+	const str RoCfgFileName = "App.json";
+
+	[Doc("用戶資料目錄名；配置放這裡（GetDataDir）。")]
+	const str DataDirName = "Data";
 
 	internal static async partial Task Main(ISCtx Ctx, CT Ct){
 		var opts = ParseOpts();
@@ -190,16 +193,25 @@ internal static partial class PubWinX86{
 		// 兩個不同內容、剛好同大小的檔案會被靜默丟掉一份，而 Verify 只看檔案在不在。
 		var seen = new Dictionary<str, str>(StringComparer.OrdinalIgnoreCase);
 		foreach(var one in Directory.EnumerateFiles(stage, "*", SearchOption.AllDirectories)){
+			var rel = Path.GetRelativePath(stage, one).Replace('\\', '/');
 			var name = Path.GetFileName(one);
-			var dest = Opts.OutDir/name;
-			if(seen.TryGetValue(name, out var firstPath)){
+			// Data/ 下的配置是數據、Languages/ 下的語言包是程式資源：兩者保留目錄結構；其餘執行時產物攤平到同一層。
+			var keepDir = rel.StartsWith(DataDirName + "/", StringComparison.OrdinalIgnoreCase)
+				|| rel.StartsWith("Languages/", StringComparison.OrdinalIgnoreCase);
+			var destRel = keepDir ? rel : name;
+			var dest = Opts.OutDir/destRel;
+			var parent = Path.GetDirectoryName(dest);
+			if(!str.IsNullOrEmpty(parent)){
+				Directory.CreateDirectory(parent);
+			}
+			if(seen.TryGetValue(destRel, out var firstPath)){
 				if(!HasSameContent(firstPath, one)){
-					throw new InvalidOperationException($"攤平時檔名衝突：{name}（{firstPath} 與 {one} 內容不同）");
+					throw new InvalidOperationException($"攤平時檔名衝突：{destRel}（{firstPath} 與 {one} 內容不同）");
 				}
 				continue;
 			}
 			File.Copy(one, dest, overwrite: true);
-			seen[name] = one;
+			seen[destRel] = one;
 		}
 		Directory.Delete(stage, recursive: true);
 		return Task.FromResult(NIL);
@@ -227,7 +239,7 @@ internal static partial class PubWinX86{
 		if(!Directory.EnumerateFileSystemEntries(Opts.OutDir).Any()){
 			return;
 		}
-		var markers = new[] { ShellFileName, ServerFileName, RegExeFileName, RwCfgFileName, "install.ps1" };
+		var markers = new[] { ShellFileName, ServerFileName, RegExeFileName, Path.Combine(DataDirName, RoCfgFileName), "install.ps1" };
 		foreach(var one in markers){
 			if(File.Exists(Opts.OutDir/one)){
 				return;
@@ -268,23 +280,21 @@ internal static partial class PubWinX86{
 	}
 
 	[Doc($$"""
-	把機器私有的配置放進包裡；服務端以執行檔目錄為儲存區根，故必須與 exe 同層。
+	把機器私有配置放進包的 Data/ 下；配置是數據，服務端從 GetDataDir() 讀取。
 	""")]
 	private static partial Task<nil> CopyPrivateRes(ISCtx Ctx, PubOpts Opts){
-		var srcDir = Ctx.RootDir/PrivRsrcRelPath;
-		if(!Directory.Exists(srcDir)){
+		var src = Ctx.RootDir/PrivCfgRelPath;
+		if(!File.Exists(src)){
 			// 不算錯誤：可能是第一次在新機器上發布，服務端會用鍵上默認值。
 			// 但安裝腳本需要 DllPath，所以這裡要出聲，否則使用者只會在安裝時看到失敗。
-			Console.Error.WriteLine($"[PubWinX86] 沒有私有資源目錄，跳過：{srcDir}");
-			Console.Error.WriteLine("[PubWinX86] 提醒：install.ps1 需要 Ngan.Ime.Rw.jsonc 裏的 Librime.DllPath。");
+			Console.Error.WriteLine($"[PubWinX86] 沒有私有配置，跳過：{src}");
+			Console.Error.WriteLine("[PubWinX86] 提醒：install.ps1 需要 Data/App.json 裏的 Librime.DllPath。");
 			return Task.FromResult(NIL);
 		}
-		var Count = 0;
-		foreach(var one in Directory.EnumerateFiles(srcDir, "*", SearchOption.TopDirectoryOnly)){
-			File.Copy(one, Opts.OutDir/Path.GetFileName(one), overwrite: true);
-			Count++;
-		}
-		Console.WriteLine($"[PubWinX86] 已放入 {Count} 個私有配置。");
+		var dest = Opts.OutDir/DataDirName/RoCfgFileName;
+		Mkdir(Opts.OutDir/DataDirName);
+		File.Copy(src, dest, overwrite: true);
+		Console.WriteLine($"[PubWinX86] 已放入私有配置：{dest}");
 		return Task.FromResult(NIL);
 	}
 
@@ -311,7 +321,7 @@ internal static partial class PubWinX86{
 			"uninstall.ps1",
 			"StartServer.vbs",
 			"README.txt",
-			RwCfgFileName,
+			Path.Combine(DataDirName, RoCfgFileName),
 		};
 		foreach(var name in required){
 			var path = Opts.OutDir/name;
@@ -328,7 +338,7 @@ internal static partial class PubWinX86{
 		VerifyImage(Opts.OutDir/RegDllFileName, PeImage.MachineAmd64, EPeKind.Managed);
 		// 安裝腳本第一件事就是讀這一份的 DllPath；空的話安裝一定失敗，
 		// 那種包不該被當成「驗證通過的發布」。
-		VerifyRimeDllConfigured(Opts.OutDir/RwCfgFileName);
+		VerifyRimeDllConfigured(Opts.OutDir/DataDirName/RoCfgFileName);
 		// PowerShell 5.1 讀沒有 BOM 的 .ps1 會當成 ANSI：含中文的腳本會變成亂碼，
 		// 亂碼吃掉引號之後就是語法錯誤，安裝腳本根本跑不起來（2026-11-15 實際發生）。
 		VerifyScriptBom(Opts.OutDir/"install.ps1");
@@ -340,7 +350,7 @@ internal static partial class PubWinX86{
 		var Count = Directory.EnumerateFiles(Opts.OutDir).Count();
 		Console.WriteLine($"[PubWinX86] 完成：{Opts.OutDir}");
 		Console.WriteLine($"[PubWinX86] 共 {Count} 個檔案、{size / (1024.0 * 1024.0):F1} MB。");
-		Console.WriteLine("[PubWinX86] 安裝：管理員執行 install.ps1（讀同層 Ngan.Ime.Rw.jsonc 的 DllPath），");
+		Console.WriteLine("[PubWinX86] 安裝：管理員執行 install.ps1（讀 Data/App.json 的 DllPath），");
 		Console.WriteLine("            再以本人身分執行 install-user.cmd；每次安裝都是一個獨立輸入法。");
 		return Task.FromResult(NIL);
 	}

@@ -1,7 +1,9 @@
 namespace Ngan.Ime;
 
 using Microsoft.Extensions.DependencyInjection;
+using Tsinswreng.CsI18n;
 using Tsinswreng.CsJson;
+using Ngan.Ime.Infra.I18n;
 using Ngan.Ime.Infra.Json;
 
 [Doc($$"""
@@ -28,6 +30,9 @@ public static class DiCore {
 	public static IServiceCollection SetupCore(
 		this IServiceCollection z
 	) {
+		// i18n 門面：工廠延到第一次解析時才取（AppI18n.Setup 可能尚未跑）。
+		z.AddSingleton<II18n>(_ => AppI18n.Inst);
+
 		// JSON 序列化門面。注入的就是 AppJson.Inst 那一個——
 		// 靜態場合與注入場合共用同一份 options 與轉換器，
 		// 不會出現「同一段 JSON 兩條路徑寫出不同結果」。

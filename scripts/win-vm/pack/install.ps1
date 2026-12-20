@@ -28,7 +28,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $Root = $PSScriptRoot
-$CfgPath = Join-Path $Root 'Ngan.Ime.Rw.jsonc'
+$CfgPath = Join-Path $Root 'Data\App.json'
 $Version = Get-Date -Format 'yyyyMMdd-HHmmss'
 $InstallRoot = Join-Path $env:LOCALAPPDATA ('NganIme\v' + $Version)
 $TaskName = 'NganIme-Server-v' + $Version
@@ -111,7 +111,7 @@ Copy-Item -Path (Join-Path $Root '*') -Destination $InstallRoot -Recurse -Force
 $NewShell = Join-Path $InstallRoot 'Ngan.Ime.Tsf.dll'
 $NewRegistrar = Join-Path $InstallRoot 'Ngan.Ime.Tsf.Registration.exe'
 $NewServer = Join-Path $InstallRoot 'Ngan.Ime.Windows.exe'
-$NewCfg = Join-Path $InstallRoot 'Ngan.Ime.Rw.jsonc'
+$NewCfg = Join-Path $InstallRoot 'Data\App.json'
 
 # ---- 3. 版本識別：每次安裝都是一個獨立輸入法 ----
 # 自己的 CLSID 與 profile GUID；寫進 identity.txt，註冊、加入清單、卸載都讀同一份。

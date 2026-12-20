@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>Library</OutputType>
+		<RootNamespace>Ngan.Ime.UI</RootNamespace>
+		<Nullable>enable</Nullable>
+		<LangVersion>latest</LangVersion>
+		<AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+		<!-- 本層要能被 NativeAOT 的桌面頭裁剪：宣告本專案自身 AOT 相容。 -->
+		<IsAotCompatible>true</IsAotCompatible>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- 介面同一律用 Avalonia.Markup.Declarative 的純 C# 聲明式寫法；
+		     Avalonia 與生成器套件由 ../Directory.Build.props 統一宣告。 -->
+		<AvaloniaResource Include="Assets\**" />
+	</ItemGroup>
+
+</Project>

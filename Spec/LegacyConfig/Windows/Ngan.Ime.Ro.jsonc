@@ -1,0 +1,21 @@
+{
+	"RwCfgPath": "Ngan.Ime.Rw.jsonc",
+	"Keyboard": {
+		"Font": {
+			"Family": "孤鹜 筑紫明朝",
+			"PopupFontSize": 26.6667
+		}
+	},
+"Librime":  {
+"AutoLinkDll":  false,
+"DllPath":  "D:/ENV/Rime/weasel-0.15.0/rime.dll",
+"RimeTraits":  {
+"user_data_dir":  "D:/Program Files/Rime/Ngan.Ime/User_Data",
+"log_dir":  "C:/Users/lenovo/AppData/Local/NganIme/rime-log",
+"distribution_code_name":  "Ngan.Ime.Windows",
+"app_name":  "Ngan.Ime.Windows"
+}
+}
+}
+
+

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+	<PropertyGroup>
+		<TargetFramework>$(NetTfm)-browser</TargetFramework>
+		<OutputType>Exe</OutputType>
+		<RootNamespace>Ngan.Ime.Browser</RootNamespace>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<Nullable>enable</Nullable>
+		<!-- Avalonia 的 SkiaSharp 在 WASM 上會留下未定義符號（由瀏覽器執行期提供）。 -->
+		<WasmAllowUndefinedSymbols>true</WasmAllowUndefinedSymbols>
+		<ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Avalonia.Browser" Version="$(AvaloniaVersion)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- 入口只引用 Ui；Ui 再引用 Core。 -->
+		<ProjectReference Include="..\Ngan.Ime.UI\Ngan.Ime.UI.csproj" />
+	</ItemGroup>
+
+	<!-- 構建期生成語言包並複製到輸出目錄（見該檔頂部說明）。 -->
+	<Import Project="..\..\LangPack.targets" />
+
+</Project>

@@ -3,7 +3,7 @@ namespace Ngan.Ime.Doc.Core;
 using Ngan.Ime.Core.Voice;
 using Ngan.Ime.Backend.Voice.Volcengine;
 
-[Doc($$"""
+[Tsinswreng.CsCore.Doc($$"""
 #H[語音輸入分層][
 	- `{{nameof(IAudioInputSource)}}` / `{{nameof(IAudioInputSession)}}`：跨平臺麥克風 PCM 分片來源。
 	- `{{nameof(IVoiceRecognitionProvider)}}` / `{{nameof(IVoiceRecognitionSession)}}`：供應商無關的流式識別會話。
@@ -50,7 +50,7 @@ using Ngan.Ime.Backend.Voice.Volcengine;
 ]
 
 #H[配置][
-	配置位於 `Ngan.Ime.Rw.jsonc` 的 `VoiceInput` 節點：
+	配置位於 `Data/App.Rw.json` 的 `VoiceInput` 節點：
 	- `Audio`：採樣率、聲道、位深、分片時長、最大緩衝包數。
 	- `Volcengine`：ApiKey、舊版憑據、端點、資源 ID、模型名、連接/尾包超時及結果選項。
 	- 密鑰只存本機可寫配置，不寫入代碼和日誌。

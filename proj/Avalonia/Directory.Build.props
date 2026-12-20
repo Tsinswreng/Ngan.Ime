@@ -1,0 +1,61 @@
+<Project>
+
+	<!-- 本目錄有自己的 TypeAlias.cs；先告訴上層跳過它那份，避免同一個別名被編入兩次。 -->
+	<PropertyGroup>
+		<NoProjTypeAlias>true</NoProjTypeAlias>
+	</PropertyGroup>
+
+	<!-- MSBuild 只會自動採用最近一份 Directory.Build.props；本目錄已有一份，
+		 故必須手動 import 上層 proj/Directory.Build.props。
+		 版本（NetTfm／TargetFramework）、型別別名與 TswgLibsDir 都在那裏。 -->
+	<Import Project="$(MSBuildThisFileDirectory)../Directory.Build.props" />
+
+	<!-- 前端（Avalonia）共通設定。此檔位於 Avalonia/ 之下，是 MSBuild 對本目錄下所有專案
+		 找到的「最近一份」Directory.Build.props；上層共用設定由上面那行 import 取得。
+
+		 放這裡的理由：五個前端程序集（Ui／Windows／Android／Browser／Desktop／iOS）
+		 的 Avalonia 版本與共用依賴必須完全一致，一處改動全體生效。 -->
+	<PropertyGroup>
+		<!-- Avalonia 的遙測目標會寫 %LOCALAPPDATA%\AvaloniaUI\BuildServices\buildtasks.log；
+			 該路徑不可寫時建置會在編譯之前以 MSB4018 失敗。清空本屬性即可讓該目標不執行。 -->
+		<UsedAvaloniaProducts></UsedAvaloniaProducts>
+
+		<!-- 全域不開 PublishAot：只有桌面頭要 NativeAOT；Android／Browser 不支援該屬性。 -->
+		<PublishAot>false</PublishAot>
+
+		<!-- Avalonia 與 Markup.Declarative 的版本只寫這裡，各專案用屬性引用。 -->
+		<AvaloniaVersion>12.1.6</AvaloniaVersion>
+		<MarkupDeclarativeVersion>12.1.1</MarkupDeclarativeVersion>
+		<MarkupDeclarativeGeneratorVersion>12.1.0</MarkupDeclarativeGeneratorVersion>
+		<MicrosoftExtensionsVersion>10.0.8</MicrosoftExtensionsVersion>
+	</PropertyGroup>
+
+	<!-- 型別別名與全域 using：前端專案取不到上層 proj/TypeAlias.cs，故在此各自編入一份。 -->
+	<ItemGroup>
+		<Compile Include="$(MSBuildThisFileDirectory)TypeAlias.cs" />
+		<Compile Include="$(MSBuildThisFileDirectory)GlobalUsing.cs" />
+	</ItemGroup>
+
+	<!-- 前端的共用依賴。版本一律寫在這裡，前端各專案不得自行寫死版本號。 -->
+	<ItemGroup>
+		<!-- Avalonia 本體與聲明式寫法。
+			 Markup.Declarative 需與 Roslyn4 版生成器成對出現。 -->
+		<PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+		<PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+		<PackageReference Include="Avalonia.Fonts.Inter" Version="$(AvaloniaVersion)" />
+		<PackageReference Include="Avalonia.Markup.Declarative" Version="$(MarkupDeclarativeVersion)" />
+		<PackageReference Include="MarkupDeclarative.Roslyn4" Version="$(MarkupDeclarativeGeneratorVersion)" PrivateAssets="all" />
+
+		<!-- 順序佈局容器（StackGrid）：走本地專案引用。 -->
+		<ProjectReference Include="$(TswgLibsDir)Avln.Grid/proj/Tsinswreng.Avln.Grid/Tsinswreng.Avln.Grid.csproj" />
+
+		<!-- ObservableObject／SetProperty：Vm 的屬性通知。 -->
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+
+		<!-- 所有前端專案都引用 Core；Biz／Biz.LocalClient 提供日誌檔案 sink 與配置門面。 -->
+		<ProjectReference Include="$(MSBuildThisFileDirectory)../Ngan.Ime.Core/Ngan.Ime.Core.csproj" />
+		<ProjectReference Include="$(MSBuildThisFileDirectory)../Ngan.Ime.Biz/Ngan.Ime.Biz.csproj" />
+		<ProjectReference Include="$(MSBuildThisFileDirectory)../Ngan.Ime.Biz.LocalClient/Ngan.Ime.Biz.LocalClient.csproj" />
+	</ItemGroup>
+
+</Project>

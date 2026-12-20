@@ -1,29 +1,9 @@
 = Ngan.Ime
 
-IME Frontend for Rime[https://github.com/rime/librime] with Avalonia
+IME Frontend for Rime with Avalonia.
 
-![](assets/2025-03-23-14-16-46.png)
-
-**This project is still in an early stage of progress. That commit a candidate to a focusing input box is not supported by now**
-
-But you can still build and try it manually on Windows:
-
-see `proj/Ngan.Ime.Rime/RimeSetup.cs`
-modify the `dllPath` and `user_data_dir`  according to your actual path.
-
-in `proj/Ngan.Ime.Frontend/Ngan.Ime.Windows`, run
-```bash
-dotnet run -r win-x86 # win-x86 is for weasel0.15.0, or use other runtime identifier depending on your rime.dll
-```
-
-AOT is also supported, just change `dotnet run` into `dotnet publish -c Release`
-
-
-
-
-= Ngan.Ime
-
-IME Frontend for Rime with Avalonia
+本專案已按 `TswgCsTpl_App` 最新應用模板重構。舊 README 存於 `Spec/ProductReadme.typ`；
+舊的 Windows／Android 配置檔存於 `Spec/LegacyConfig/`（僅供參考，程式不再讀取）。
 
 == 目錄結構
 
@@ -31,79 +11,66 @@ IME Frontend for Rime with Avalonia
 
 ```text
 proj/
-  Ngan.Ime.Core/                 # 平台無關的抽象：按鍵模型、Ime 契約、配置、日誌
-  Ngan.Ime.Rime/                 # librime 適配層（原生指針、會話、鍵碼轉換）
-  Ngan.Ime.Doc/                  # 文檔專案：以 [Doc] 描述整體設計，可編譯檢查
-  Ngan.Ime.Scripts/              # 開發期命令：Test／RunWin／GenAppJsonCtx／DeployWinVm
-  Ngan.Ime.Test/                 # 單元測試
-  Ngan.Ime.Frontend/             # 所有與 Avalonia 有關的專案
-    Ngan.Ime.UI/                 # 共用界面：View／ViewModel、鍵盤布局、主題
-    Ngan.Ime.Backend/            # 後端能力：語音辨識（火山引擎）
-    Ngan.Ime.Windows/            # Windows 宿主：桌面視窗 ＋ TSF 管道宿主端
-    Ngan.Ime.Android/            # Android 輸入法服務宿主
-    Ngan.Ime.Desktop/            # 桌面預覽宿主（跨平台）
-    Ngan.Ime.Browser/            # 瀏覽器宿主
-    Ngan.Ime.iOS/                # iOS 宿主
-    Ngan.Ime.Tsf.Windows/        # TSF 原生組件（NativeAOT，手寫 COM，不含 CLR）
-    Ngan.Ime.Tsf.Registration/   # TSF 註冊工具
-  _shared/                       # 全專案共用的 TypeAlias／GlobalUsing
-  Directory.Build.props          # 全專案地基：TFM、本地庫引用、DI 套件
-  Directory.Build.targets        # 必須晚於 NuGet props 的設定
+  Directory.Build.props / Directory.Build.targets
+  TswgLibs.props / TypeAlias.cs / manifest.json / UInt128Template.typedid
+  ExternalRsrc.Android.targets / LangPack.targets
+  Ngan.Ime.Core/               # 平台無關契約與基礎設施（按鍵、Ime、配置鍵、日誌門面、i18n）
+  Ngan.Ime.Rime/               # librime 引擎適配層
+  Ngan.Ime.Backend/            # 語音辨識後端（火山引擎）
+  Ngan.Ime.Biz/                # 檔案日誌 sink 等不含 UI 的實作
+  Ngan.Ime.Biz.LocalClient/    # AppCfg／AppPathsDirBase／DirLangPackSrc 等本地客戶端設施
+  Ngan.Ime.I18nPack/           # 譯文（Core 的鍵 → zh-Hant／en）
+  Ngan.Ime.LangPack/           # 構建期語言包導出工具
+  Ngan.Ime.Tsf.Windows/        # TSF 原生組件（NativeAOT，手寫 COM，不含 CLR）
+  Ngan.Ime.Tsf.Registration/   # TSF 註冊工具
+  Ngan.Ime.Doc/                # [Doc] 文檔專案
+  Ngan.Ime.Scripts/            # 開發期命令
+  Avalonia/
+    Directory.Build.props / Directory.Build.targets / TypeAlias.cs / GlobalUsing.cs
+    Ngan.Ime.UI/               # 共用界面
+    Ngan.Ime.Windows/          # Windows 正式宿主（net11.0-windows，NativeAOT）
+    Ngan.Ime.Android/          # Android 輸入法宿主
+    Ngan.Ime.Desktop/          # 跨平臺桌面預覽宿主
+    Ngan.Ime.Browser/          # 瀏覽器宿主
+    Ngan.Ime.iOS/              # iOS 宿主
+  Test/Ngan.Ime.Test/          # 單元測試
+  _shared/                     # 跨專案共用的 Tsf 協議／策略檔與 GlobalUsing
 ```
 
-`proj/Directory.Build.props` 是所有專案的地基；`proj/Ngan.Ime.Frontend/Directory.Build.props`
-在其上再加 Avalonia 版本與界面層共用的引用。新增專案時不要各自重寫 TFM 與本地庫清單。
+== 配置與資料
 
+程式資源（語言包、`ExternalRsrc`）放 `IAppPaths.GetBaseDir()`；
+配置、日誌等用户資料放 `IAppPaths.GetDataDir()`，默認是其下的 `Data/`。
 
-== Android Release 編譯
+配置是兩份 jsonr 疊起來的：只讀在前（`--cfg <路徑>`，沒給時用 `Data/App.json`），
+可寫在後（位置由配置鍵 `RwCfgPath` 決定，默認 `Data/App.Rw.json`）。
+`--cfg` 顯式指定的檔案不存在時啟動直接失敗；沒指定且預設檔不存在時是空源，取值走鍵上的默認值。
+`Ngan.Ime.Windows` 的私有配置來源是倉庫根的 `.Private/Ngan.Ime.Windows.Rw.jsonc`，
+`PubWin`／`DeployWinVm` 會把它放進產品目錄的 `Data/App.json`。
 
-=== 前置條件
+== 建置與腳本
 
-- .NET 10 SDK
-- Android SDK（API 23+）
-- 已連接的 Android 設備或模擬器
-- librime.so 及依賴（`libc++_shared#image("assets\2026-07-12-21-01-01.png").so`、`libCsRimeLua.so`）已放入 `/sdcard/rime/`
-- Rime 配置檔案已放入 `/sdcard/rime/`
-
-=== 編譯與安裝
-
-```bash
-cd proj/Ngan.Ime.Frontend/Ngan.Ime.Android
-
-# Release 編譯
-dotnet publish -c Release
-
-# 安裝到已連接的設備
-adb install -r bin/Release/net10.0-android/publish/Tsinswreng.Ngan.Ime-Signed.apk
-
+```sh
+dotnet build proj/Avalonia/Ngan.Ime.Windows/Ngan.Ime.Windows.csproj
+dotnet run --project proj/Test/Ngan.Ime.Test/Ngan.Ime.Test.csproj
+dotnet run --project proj/Ngan.Ime.Scripts -- RunWin
+dotnet run --project proj/Ngan.Ime.Scripts -- PubWin
+dotnet run --project proj/Ngan.Ime.Scripts -- DeployWinVm
+dotnet run --project proj/Ngan.Ime.Scripts -- GenAppJsonCtx
+dotnet run --project proj/Ngan.Ime.Scripts -- StampBuildInfo
+dotnet run --project proj/Ngan.Ime.Scripts -- Pack win
+dotnet run --project proj/Ngan.Ime.Scripts -- Upload --dry-run
 ```
 
-=== WSL NativeAOT 編譯
+Android／iOS 需要對應 workload；本機未安裝時會報 NETSDK1147。
 
-Android 工程的日常編譯仍然使用 Mono runtime；NativeAOT 只通過專用腳本顯式啟用。
-腳本需要在 WSL 中執行，預設使用 `android-arm64`、`$HOME/Android/Sdk`，以及
-`/mnt/d/ENV/_wsl/android-ndk-r27c`。如果本機路徑不同，可先設置環境變量：
+== Android 備註
 
-```bash
-cd Ngan.Ime/proj/Ngan.Ime.Frontend/Ngan.Ime.Android
+- 公開的 `ExternalRsrc/rime/librime.bin` 在 APK 打包時進入 assets，
+  啟動時由 `ExternalRsrcDeployer` 放回 `GetBaseDir()`。
+- 配置放 `GetDataDir()` 下的 `Data/App.json`；不再從 APK assets 複製配置。
 
-ANDROID_SDK_DIRECTORY=/path/to/android-sdk \\
-ANDROID_NDK_DIRECTORY=/path/to/linux-ndk \\
-NATIVEAOT_ARTIFACTS_PATH=/path/to/artifacts \\
-bash PublishNativeAot.sh
-```
+== i18n
 
-這個流程保持 Avalonia 12.1.6 不變，並使用 `PublishAot=true`、
-`UseMonoRuntime=false` 和 `PublishTrimmed=true` 生成 NativeAOT APK。
-
-=== 啟用輸入法
-
-安裝後在 Android 系統設定中啟用 Ngan.Ime 輸入法：
-
-1. 設定 → 語言與輸入 → 虛擬鍵盤 → 管理鍵盤
-2. 開啟 Ngan.Ime
-3. 在任意輸入框中切換到 Ngan.Ime
-
-=== 首次使用
-
-點擊鍵盤上方「連接 Rime」按鈕載入引擎，之後即可開始打字。
+`Ngan.Ime.I18nPack` 是譯文，`Ngan.Ime.LangPack` 在構建期匯出 JSON 到輸出目錄的 `Languages/`。
+目前 UI 的 `Todo.I18n` 仍是直通（與模板一致：i18n 門面已備好，界面文案遷移尚未全量）。
